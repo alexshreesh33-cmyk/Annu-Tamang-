@@ -2,7 +2,7 @@ import { Download, FileCode, Globe, ImageDown, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { MEDIA_ASSETS } from '../data/assets';
 import { downloadTextFile, triggerFileDownload } from '../utils/canvasRenderer';
-import { buildSvgExport } from '../utils/exportEngine';
+import { buildStandaloneWebsiteHtml, buildSvgExport } from '../utils/exportEngine';
 import type { StudioDocument } from '../utils/studioEngine';
 
 interface DownloadHubProps {
@@ -20,25 +20,73 @@ export function DownloadHub({ studioDoc, onExportPosterPng }: DownloadHubProps) 
     setFeedback(null);
     setErrorMsg(null);
     try {
+      const siteTitle = studioDoc.title || 'Alex Shreesh & Annu Tamang';
+      const tagline = 'Creative archive featuring portraits, signature logos, and motion reels.';
       const posterDataUrl = mode === 'embedded' ? await onExportPosterPng() : null;
-      const res = await fetch('/api/export-site', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode,
-          siteTitle: studioDoc.title || 'Alex Shreesh & Annu Tamang',
-          tagline: 'Creative archive featuring portraits, signature logos, and motion reels.',
-          accentColor: studioDoc.accentColor,
-          posterDataUrl: posterDataUrl ?? undefined,
-        }),
-      });
-      if (!res.ok) {
-        throw new Error('Could not build website file. Please try again.');
+
+      try {
+        const res = await fetch('/api/export-site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode,
+            siteTitle,
+            tagline,
+            accentColor: studioDoc.accentColor,
+            posterDataUrl: posterDataUrl ?? undefined,
+          }),
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          triggerFileDownload(url, `alex-shreesh-annu-tamang-${mode}.html`);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          setFeedback(
+            mode === 'embedded'
+              ? 'Downloaded offline website HTML with embedded photos, logos, and your studio design.'
+              : 'Downloaded compact website HTML ready to share.',
+          );
+          return;
+        }
+      } catch {
+        // Static host fallback below
       }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      triggerFileDownload(url, `alex-shreesh-annu-tamang-${mode}.html`);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      const origin = window.location.origin;
+      const urlMap: Record<string, string> = {};
+      if (mode === 'embedded') {
+        for (const asset of MEDIA_ASSETS) {
+          if (asset.type === 'video') continue;
+          try {
+            const resp = await fetch(asset.url);
+            if (!resp.ok) continue;
+            const blob = await resp.blob();
+            const dataUrl = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result));
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(blob);
+            });
+            urlMap[asset.id] = dataUrl;
+          } catch {
+            urlMap[asset.id] = `${origin}${asset.url}`;
+          }
+        }
+      } else {
+        for (const asset of MEDIA_ASSETS) {
+          urlMap[asset.id] = `${origin}${asset.url}`;
+        }
+      }
+
+      const html = buildStandaloneWebsiteHtml({
+        siteTitle,
+        tagline,
+        accentColor: studioDoc.accentColor,
+        posterDataUrl: posterDataUrl ?? undefined,
+        assets: mode === 'embedded' ? MEDIA_ASSETS.filter((a) => a.type === 'image') : MEDIA_ASSETS,
+        urlMap,
+      });
+      downloadTextFile(html, `alex-shreesh-annu-tamang-${mode}.html`, 'text/html;charset=utf-8');
       setFeedback(
         mode === 'embedded'
           ? 'Downloaded offline website HTML with embedded photos, logos, and your studio design.'
