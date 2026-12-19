@@ -1,0 +1,6 @@
+{
+  "name": "Alex Shreesh & Annu Tamang Studio",
+  "description": "Creative portfolio, motion archive, and AI-powered Canva-style design studio showcasing Alex Shreesh and Annu Tamang with full download options.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
