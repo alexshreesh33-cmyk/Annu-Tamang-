@@ -13,6 +13,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const ASSET_DIR = path.resolve(__dirname, 'public', 'assets', 'aistudio');
+const SRC_IMAGES_DIR = path.resolve(__dirname, 'src', 'assets', 'images');
+
+function resolveAssetFilePath(asset: { url: string; filename: string }): string | null {
+  const baseDir = asset.url.startsWith('/src/assets/images/') ? SRC_IMAGES_DIR : ASSET_DIR;
+  const candidate = path.resolve(baseDir, path.basename(asset.filename));
+  if (!candidate.startsWith(baseDir) || !fs.existsSync(candidate)) return null;
+  return candidate;
+}
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -193,8 +201,8 @@ async function createServer() {
       return;
     }
 
-    const safeFilePath = path.resolve(ASSET_DIR, path.basename(asset.filename));
-    if (!safeFilePath.startsWith(ASSET_DIR) || !fs.existsSync(safeFilePath)) {
+    const safeFilePath = resolveAssetFilePath(asset);
+    if (!safeFilePath) {
       res.status(404).json({ error: 'Asset file could not be read on server.' });
       return;
     }
@@ -364,6 +372,61 @@ async function createServer() {
     }
   });
 
+  // 6. AI Short Video Reel Hook & Scene Script Generator
+  app.post('/api/ai/reel-script', async (req: Request, res: Response) => {
+    const ai = getGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'Gemini API key is not configured. Please add it in Settings > Secrets.',
+      });
+      return;
+    }
+
+    const topic = String(req.body?.topic ?? '').trim();
+    if (!topic) {
+      res.status(400).json({ error: 'Please describe your short video idea.' });
+      return;
+    }
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction:
+          'You are a short-video film director creating 15-second vertical reel concepts set around Pokhara, Nepal for ALEX SHREESH and ANNU TAMANG. Provide a punchy hook title, a concise caption, and 3 timed camera shots.',
+        input: `Plan a short video reel for: "${topic}".`,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              hookTitle: { type: 'string' },
+              caption: { type: 'string' },
+              scenes: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    time: { type: 'string' },
+                    shot: { type: 'string' },
+                  },
+                  required: ['time', 'shot'],
+                },
+              },
+            },
+            required: ['hookTitle', 'caption', 'scenes'],
+          },
+        },
+      });
+      const raw = interaction.output_text?.trim() || '{}';
+      res.json(JSON.parse(raw));
+    } catch (error) {
+      const parsed = parseApiError(error);
+      res.status(parsed.status).json({ error: parsed.message });
+    }
+  });
+
   // Standalone HTML Website Download Endpoint (optionally embeds photos/logos as data URIs for 100% offline viewing)
   app.post('/api/export-site', (req: Request, res: Response) => {
     const mode = req.body?.mode === 'embedded' ? 'embedded' : 'compact';
@@ -371,7 +434,7 @@ async function createServer() {
     const tagline = String(
       req.body?.tagline ?? 'Curated Portraits, Signature Logos & Motion Archive',
     );
-    const accentColor = String(req.body?.accentColor ?? '#D4A853');
+    const accentColor = String(req.body?.accentColor ?? '#E2A44D');
     const posterDataUrl =
       typeof req.body?.posterDataUrl === 'string' && req.body.posterDataUrl.startsWith('data:image/')
         ? req.body.posterDataUrl
@@ -381,8 +444,8 @@ async function createServer() {
     if (mode === 'embedded') {
       for (const asset of MEDIA_ASSETS) {
         if (asset.type === 'video') continue; // keep file size fast & openable offline
-        const safePath = path.resolve(ASSET_DIR, path.basename(asset.filename));
-        if (safePath.startsWith(ASSET_DIR) && fs.existsSync(safePath)) {
+        const safePath = resolveAssetFilePath(asset);
+        if (safePath) {
           const data = fs.readFileSync(safePath).toString('base64');
           urlMap[asset.id] = `data:${resolveMimeType(asset.filename)};base64,${data}`;
         }

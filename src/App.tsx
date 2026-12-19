@@ -11,6 +11,7 @@ import { GallerySection } from './components/GallerySection';
 import { HeroSection } from './components/HeroSection';
 import { LightboxModal } from './components/LightboxModal';
 import { Navbar } from './components/Navbar';
+import { PokharaReelSection } from './components/PokharaReelSection';
 import { DesignStudio, type DesignStudioHandle } from './components/studio/DesignStudio';
 import { MEDIA_ASSETS, type MediaAsset } from './data/assets';
 import { createInitialHistory, type StudioDocument } from './utils/studioEngine';
@@ -19,7 +20,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(true);
   const [lightboxAsset, setLightboxAsset] = useState<MediaAsset | null>(null);
   const [studioDoc, setStudioDoc] = useState<StudioDocument>(
-    () => createInitialHistory('duo-editorial').present,
+    () => createInitialHistory('pokhara-sunrise-tpl').present,
   );
   const studioRef = useRef<DesignStudioHandle | null>(null);
 
@@ -73,7 +74,7 @@ export default function App() {
             <span className="text-[var(--accent)]">·</span>
             <span className="px-6">Annu Tamang</span>
             <span className="text-[var(--accent)]">·</span>
-            <span className="px-6">Portraits &amp; Brand Marks</span>
+            <span className="px-6">Pokhara, Nepal</span>
             <span className="text-[var(--accent)]">·</span>
             <span className="px-6">Motion Archive</span>
             <span className="text-[var(--accent)]">·</span>
@@ -83,7 +84,7 @@ export default function App() {
             <span className="text-[var(--accent)]">·</span>
             <span className="px-6">Annu Tamang</span>
             <span className="text-[var(--accent)]">·</span>
-            <span className="px-6">Portraits &amp; Brand Marks</span>
+            <span className="px-6">Pokhara, Nepal</span>
             <span className="text-[var(--accent)]">·</span>
             <span className="px-6">Motion Archive</span>
             <span className="text-[var(--accent)]">·</span>
@@ -91,6 +92,8 @@ export default function App() {
             <span className="text-[var(--accent)]">·</span>
           </div>
         </div>
+
+        <PokharaReelSection />
 
         <GallerySection
           onSelectAsset={setLightboxAsset}

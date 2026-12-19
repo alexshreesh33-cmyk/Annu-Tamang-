@@ -108,7 +108,7 @@ export function buildStandaloneWebsiteHtml(options: WebsiteExportOptions): strin
   const tagline = escapeHtml(
     options.tagline || 'Curated Portraits, Signature Logos & Motion Archive',
   );
-  const accent = escapeHtml(options.accentColor || '#D4A853');
+  const accent = escapeHtml(options.accentColor || '#E2A44D');
 
   const cardsHtml = assets
     .map((asset) => {
@@ -146,11 +146,11 @@ export function buildStandaloneWebsiteHtml(options: WebsiteExportOptions): strin
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg: #0A0A0C; --card: #131318; --border: #27272E; --text: #F4F4F5; --muted: #A1A1AA; --accent: ${accent}; }
+    :root { --bg: #081119; --card: #0F1C27; --border: #223648; --text: #F3F7FA; --muted: #A6B8C8; --accent: ${accent}; }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--bg); color: var(--text); font-family: "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.5; }
-    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 18px 6vw; background: rgba(10,10,12,.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 18px 6vw; background: rgba(8,17,25,.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
     .brand { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
     nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 14px; transition: color .2s; }
     nav a:hover { color: var(--accent); }

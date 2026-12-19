@@ -77,14 +77,14 @@ interface DesignStudioProps {
 function loadSavedDoc(): HistoryState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialHistory('duo-editorial');
+    if (!raw) return createInitialHistory('pokhara-sunrise-tpl');
     const parsed = JSON.parse(raw) as StudioDocument;
     if (!parsed || !Array.isArray(parsed.layers) || !parsed.aspect) {
-      return createInitialHistory('duo-editorial');
+      return createInitialHistory('pokhara-sunrise-tpl');
     }
     return { past: [], present: parsed, future: [] };
   } catch {
-    return createInitialHistory('duo-editorial');
+    return createInitialHistory('pokhara-sunrise-tpl');
   }
 }
 
@@ -482,7 +482,7 @@ export function DesignStudio({ ref, onDocChange }: DesignStudioProps) {
           </h2>
           <p className="mt-2 max-w-[58ch] text-sm text-[var(--text-secondary)]">
             Drag photos, logos, and text directly on the canvas—adjust filters, motion presets, and
-            aspect ratios, or use five built-in Gemini AI tools to compose posters instantly.
+            aspect ratios, or use six built-in Gemini AI tools to compose posters instantly.
           </p>
         </div>
 
@@ -865,7 +865,7 @@ export function DesignStudio({ ref, onDocChange }: DesignStudioProps) {
               <button
                 type="button"
                 aria-label="Reset template"
-                onClick={() => handleLoadTemplate('duo-editorial')}
+                onClick={() => handleLoadTemplate('pokhara-sunrise-tpl')}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <RotateCcw className="h-3 w-3" />
@@ -949,7 +949,7 @@ export function DesignStudio({ ref, onDocChange }: DesignStudioProps) {
                         <div
                           className="h-full w-full"
                           style={{
-                            backgroundColor: layer.fill ?? '#D4A853',
+                            backgroundColor: layer.fill ?? '#E2A44D',
                             borderRadius:
                               layer.shape === 'circle'
                                 ? '9999px'

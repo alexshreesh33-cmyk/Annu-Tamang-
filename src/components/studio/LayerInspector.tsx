@@ -124,7 +124,10 @@ export function LayerInspector({
             Photo Backdrop
           </span>
           <div className="grid grid-cols-3 gap-1.5">
-            {bgImages.slice(0, 3).map((img) => (
+            {[...bgImages]
+              .sort((a, b) => (a.category === 'background' ? -1 : b.category === 'background' ? 1 : 0))
+              .slice(0, 6)
+              .map((img) => (
               <button
                 key={img.id}
                 type="button"

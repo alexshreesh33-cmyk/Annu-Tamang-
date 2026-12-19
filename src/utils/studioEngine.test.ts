@@ -15,12 +15,15 @@ import {
   updateLayer,
 } from './studioEngine';
 
-test('media catalog includes all 10 attached assets with unique ids and valid URLs', () => {
-  assert.equal(MEDIA_ASSETS.length, 10);
+test('media catalog includes all 10 attached assets plus Pokhara views with unique ids and valid URLs', () => {
+  assert.equal(MEDIA_ASSETS.length, 12);
   const ids = new Set(MEDIA_ASSETS.map((a) => a.id));
-  assert.equal(ids.size, 10);
+  assert.equal(ids.size, 12);
   for (const asset of MEDIA_ASSETS) {
-    assert.ok(asset.url.startsWith('/assets/aistudio/'), `invalid url: ${asset.url}`);
+    assert.ok(
+      asset.url.startsWith('/assets/aistudio/') || asset.url.startsWith('/src/assets/images/'),
+      `invalid url: ${asset.url}`,
+    );
   }
   const videos = MEDIA_ASSETS.filter((a) => a.type === 'video');
   assert.equal(videos.length, 2);
